@@ -1764,12 +1764,24 @@ async function chatbot(text) {
         atR2.push([v,sum]);
     }
     let atR3 = [];
-    for(let i = 0;i < atR2.length;i++) {
-        let re = [100000,0];
-        for(let a = 0;a < atR2.length;a++) {
-            if(atR2[i][1]-atR2[a][1] < re[0]) { re = [atR2[i][1]-atR2[a][1],a]; }
+    for(let i = 0; i < atR1.length; i++) {
+        let minDist = 100000;
+        let nearestWord = atR1[i][0];
+        
+        for(let a = 0; a < atR1.length; a++) {
+            
+            let d1 = atR1[i][1] - atR1[a][1];
+            let d2 = atR1[i][2] - atR1[a][2];
+            let d3 = atR1[i][3] - atR1[a][3];
+            
+            let dist = Math.sqrt(d1 * d1 + d2 * d2 + d3 * d3);
+            
+            if(i !== a && dist < minDist) {
+                minDist = dist;
+                nearestWord = atR1[a][0];
+            }
         }
-        atR3.push([atR2[i][0],atR2[re[1]][0]]);
+        atR3.push([atR1[i][0], nearestWord]);
     }
 
     echo(JSON.stringify(atR1) + "<br><br>")
