@@ -1784,9 +1784,106 @@ async function chatbot(text) {
         atR3.push([atR1[i][0], nearestWord]);
     }
 
+    //応答生成
+    let response = "";
+
+    let trainingText = cD;
+    let trainingWords = [];
+    let trainingBuffer = "";
+    while(trainingText) {
+        if(/\s/.test(trainingText[0])) {
+            trainingText = trainingText.slice(1);
+            continue;
+        }
+
+        let trainingMatched = false;
+        for(let i = 0; i < wordD.length; i++) {
+            if(trainingText.startsWith(wordD[i])) {
+                if(trainingBuffer != "") trainingWords.push(trainingBuffer);
+                trainingBuffer = "";
+                trainingWords.push(wordD[i]);
+                trainingText = trainingText.slice(wordD[i].length);
+                trainingMatched = true;
+                break;
+            }
+        }
+        if(!trainingMatched) {
+            for(let i = 0; i < particle.length; i++) {
+                if(trainingText.startsWith(particle[i])) {
+                    if(trainingBuffer != "") trainingWords.push(trainingBuffer);
+                    trainingBuffer = "";
+                    trainingWords.push(particle[i]);
+                    trainingText = trainingText.slice(particle[i].length);
+                    trainingMatched = true;
+                    break;
+                }
+            }
+        }
+        if(!trainingMatched) {
+            trainingBuffer += trainingText[0];
+            trainingText = trainingText.slice(1);
+        }
+    }
+    if(trainingBuffer != "") trainingWords.push(trainingBuffer);
+
+    let nextCountsByPair = Object.create(null);
+    for(let i = 2; i < trainingWords.length; i++) {
+        let pairKey = trainingWords[i - 2] + "\u0001" + trainingWords[i - 1];
+        if(nextCountsByPair[pairKey] == undefined) {
+            nextCountsByPair[pairKey] = Object.create(null);
+        }
+        let nextWord = trainingWords[i];
+        if(nextCountsByPair[pairKey][nextWord] == undefined) {
+            nextCountsByPair[pairKey][nextWord] = 0;
+        }
+        nextCountsByPair[pairKey][nextWord]++;
+    }
+
+    let previous1 = "";
+    let previous2 = "";
+    if(result.length >= 2) {
+        previous1 = result[result.length - 2];
+        previous2 = result[result.length - 1];
+    }
+    let pairKey = previous1 + "\u0001" + previous2;
+    if(nextCountsByPair[pairKey] == undefined) {
+        for(let i = 1; i < trainingWords.length - 1; i++) {
+            if(trainingWords[i] == "ai:") {
+                let candidateKey = trainingWords[i - 1] + "\u0001" + trainingWords[i];
+                if(nextCountsByPair[candidateKey] != undefined) {
+                    previous1 = trainingWords[i - 1];
+                    previous2 = trainingWords[i];
+                    pairKey = candidateKey;
+                    break;
+                }
+            }
+        }
+    }
+
+    for(let i = 0; i < 40; i++) {
+        let nextWords = nextCountsByPair[pairKey];
+        if(nextWords == undefined) break;
+
+        let nextWord = "";
+        let highestCount = 0;
+        for(let candidate in nextWords) {
+            if(nextWords[candidate] > highestCount) {
+                nextWord = candidate;
+                highestCount = nextWords[candidate];
+            }
+        }
+        if(nextWord == "" || nextWord == "user:") break;
+        if(nextWord != "ai:") response += nextWord;
+
+        previous1 = previous2;
+        previous2 = nextWord;
+        pairKey = previous1 + "\u0001" + previous2;
+    }
+    if(response == "") response = "そうなんですね。もう少し詳しく教えていただけますか？";
+
     //echo(JSON.stringify(atR1) + "<br><br>")
     //echo(JSON.stringify(atR2) + "<br><br>")
-    echo(JSON.stringify(atR3) + "<br><br>")
+    echo(response + "<br><br>");
 
     return result.join("<code style='font-weight:1000; color:red;'>|</code>")+"<br><br>";
 }
@@ -1794,6 +1891,6 @@ async function chatbot(text) {
 
 (async () => {
     echo(await chatbot("すもももももももものうち<br>"));
-    echo(await chatbot(cD));
+    echo(await chatbot("こんにちは！お元気でしょうか？"));
 })();
 </script>
