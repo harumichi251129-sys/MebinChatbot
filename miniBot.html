@@ -8,9 +8,49 @@
 canvas = document.getElementById("result");
 textOutput = document.getElementById("console");
 
-object.create("test","data:image/png;base64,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",0,0,(objName) => {
-    loop(() => {
-        object.move(objName,touch.x,touch.y)
-    })
-})
+const particle = ["こんにちは","こんばんは","ありがとう","おはよう","すなわち","しばしば","ちょうど","よろしく","ください","らしい","どんな","ところ","すれば","された","いった","よって","ごめん","しょう","くらい","ござい","みよう","お願い","すごく","しれま","ばかり","って","して","こと","どの","から","いい","とは","なの","なぜ","もし","する","うち","です","ます","など","では","なく","でも","いる","ある","その","この","なり","なる","また","ない","いう","より","だけ","どう","なれ","でき","たら","した","なん","らし","られ","あと","もう","くれ","さん","でき","った","しま","ぶり","よね","よう","せん","せん","です","ため","しま","おく","はい","あり","いた","いつ","まで","り","ま","は","に","を","が","の","か","と","で","や","な","も","る","！","？","、","。","（","「","(",")","!","?","ま","へ","て","ば","ず","お"];
+const wordD = ["user:","素晴らしい","まっすぐ","おはよう","ぐっすり","コーヒー","美味しい","スッキリ","一番好き","久しぶり","おすすめ","ゆっくり","ai:","すもも","ai:","させて","合わせ","あなた","くらい","スマホ","楽しみ","どちら","気持ち","大丈夫","嬉しい","カフェ","すごい","スープ","データ","映画館","モデル","もも","よく","もう","きま","ぜひ","そう","しま","まだ","打ち","一度","直し","ご飯","降水","確率","連休","初日","一度","完全","読み","終わ","重い","少し","多く","最近","今日","好き","本当","週末","明日","始め","つけ","時間","仕事","頑張","教え","早め","綺麗","これ","最高","昨日","食べ","確認","どこ","勉強","整理","予定","予約","変え","挑戦","大事","応援","写真","素敵","いつ","午後","今度","無理","続け","違い","疲れ","音楽","飲む","料理","最初","感じ","休日","練習","意識","動画","部屋","調べ","聞い","共有","読書","起き","目標","作業","季節","重い","電気","軽","見","分","何","屋"];
+
+
+function chatbot(text) {
+    let code = text;
+    let result = [];
+    let wS = "";
+    let word = [];
+    let iE = 0;
+    let ib = 0;
+
+    function t(text,pr,isiE=1) {
+        if(iE == 0 && code.startsWith(text)) {
+            pr();
+            code = code.slice(text.length);
+            if(isiE==1) iE=1;
+        }
+    }
+    
+    while(code) {
+        iE=0; ib=0;
+        
+        for(let i = 0;i < particle.length;i++) {
+            let p = particle[i];
+            t(p,()=> { if(wS != "") { result.push(wS); } result.push(particle[i]); wS = ""; });
+        }
+
+        for(let i = 0;i < wordD.length;i++) {
+            t(wordD[i],()=> {
+                 if(wS != "") result.push(wS);
+                wS = "";
+                result.push(wordD[i]);
+                ib=1;
+            },0);
+            if(ib==1) break;
+        }
+
+        if(iE == 0) { wS += code[0]; code = code.replace(code[0],""); }
+    }
+
+    return result;
+}
+
+echo(chatbot("こんにちは。今日はいい天気ですね。あなたはどう思いますか？").join("<br>"));
 </script>
